@@ -38,6 +38,26 @@ model builder_hint {
     hint        String  @db.VarChar(100)
 }
 
+model ClassBox {
+  code       String          @id @db.VarChar(10)
+  name       String          @db.VarChar(80)
+  teacherKey String          @db.Char(64)
+  questions  ClassQuestion[]
+
+  @@map("class_boxes")
+}
+
+model ClassQuestion {
+  id      Int      @id @default(autoincrement())
+  boxCode String   @db.VarChar(10)
+  text    String   @db.VarChar(500)
+  answer  String?  @db.VarChar(2000)
+  box     ClassBox @relation(fields: [boxCode], references: [code], onDelete: Cascade)
+
+  @@index([boxCode, id])
+  @@map("class_questions")
+}
+
 model LAN_hint {
     id          Int     @id @default(autoincrement())
     hint        String  @db.Text
@@ -49,4 +69,14 @@ model Challenge {
   correctAnswer Json   @map("correct_answer")
 
   @@map("challenges")
+}
+
+model feedback {
+  id           Int      @id @default(autoincrement())
+  satisfaction Int
+  enjoyment    Int
+  easeOfUse    Int      @map("ease_of_use")
+  learning     Int
+  interest     Int
+  createdAt    DateTime @default(now()) @map("created_at")
 }

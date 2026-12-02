@@ -5,6 +5,19 @@ interface builder {
     hint: string
 }
 
+export const listBuilderHints = async (_req: Request, res: Response): Promise<void> => {
+    try {
+        const hints = await prisma.builder_hint.findMany({
+            select: { id: true },
+            orderBy: { id: "asc" }
+        })
+        res.json(hints)
+    } catch (error) {
+        console.error(error)
+        res.status(500).json({ message: "Error from server" })
+    }
+}
+
 export const builderHint = async(req: Request,res: Response) : Promise<void> => {
     const {id} = req.params
     console.log(id)

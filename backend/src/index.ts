@@ -11,6 +11,7 @@ import hiddenHint from "./routes/hiddenHint";
 import builderValidate from "./routes/builder"
 import lanValidate from "./routes/lan"
 import feedback from "./routes/feedback"
+import classQuestions from "./routes/classQuestions"
 dotenv.config()
 
 const app = express();
@@ -21,6 +22,7 @@ const port = process.env.PORT
 app.use(cors())
 app.use(express.json())
 app.use(express.urlencoded({extended: true}))
+app.use('/class-boxes', classQuestions)
 app.use(morgan("combine"))
 app.use((req,res,next) => {
     console.log(`Method : ${req.method}`)
