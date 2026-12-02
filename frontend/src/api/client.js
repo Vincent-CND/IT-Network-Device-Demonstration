@@ -26,6 +26,30 @@ export function getStep(id) {
   return request(`/step/${encodeURIComponent(id)}`)
 }
 
+export function createClassBox(name) {
+  return request('/class-boxes', { method: 'POST', body: JSON.stringify({ name }) })
+}
+
+export function getClassBox(code, token, signal) {
+  const path = '/class-boxes/' + encodeURIComponent(code)
+  return token
+    ? request(path + '/teacher', { headers: { Authorization: 'Bearer ' + token }, signal })
+    : request(path, { signal })
+}
+
+export function submitClassQuestion(code, text) {
+  return request('/class-boxes/' + encodeURIComponent(code) + '/questions', {
+    method: 'POST', body: JSON.stringify({ text }),
+  })
+}
+
+export function publishClassAnswer(code, token, id, answer) {
+  return request('/class-boxes/' + encodeURIComponent(code) + '/teacher/' + id, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ answer }),
+  })
+}
+
 // GET /question/:id returns { data: { id, question, hint, type } }.
 export async function getQuestion(id) {
   const { data } = await request(`/question/${encodeURIComponent(id)}`)

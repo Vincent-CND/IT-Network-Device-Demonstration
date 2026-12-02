@@ -15,5 +15,6 @@ export default function MissionSelect() {
       <div className="steps" aria-label="Mission steps"><LoadState {...resource} />{resource.data?.map((text, i) => <details key={i} open={i === 0}><summary><span>0{i + 1}</span>{TITLES[i]}</summary><p>{text}</p></details>)}</div>
       <aside className="panel guide"><img src={robot} alt="" /><div><h2>Need a hand?</h2><p>Look for the hint button while you’re building.</p></div></aside>
     </div>
+    <p className="festival-entry"><Link className="button secondary" to="/network/1/festival-wifi">Bonus challenge · Festival Wi-Fi</Link></p>
   </section>
 }

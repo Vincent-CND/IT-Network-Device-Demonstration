@@ -1,17 +1,51 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { getBuilderHint, validateBuilder } from '../api.js'
+import { getBuilderHint, getBuilderHints, validateBuilder } from '../api.js'
+import useResource from '../../hooks/useResource.js'
+import Modal from '../../components/Modal.jsx'
 import MessageDialog from '../../components/MessageDialog.jsx'
 
 const DEVICES = [{ type: 'cloud', label: 'Internet', icon: 'internet' }, { type: 'router', label: 'Router', icon: 'router' }, { type: 'switch', label: 'Switch', icon: 'switch' }, { type: 'pc', label: 'PC', icon: 'pc' }]
 const device = type => DEVICES.find(item => item.type === type)
+
+function BuilderHints() {
+  const { data: hints, loading, error, retry } = useResource(getBuilderHints)
+  const latestRequest = useRef(0)
+  const [selectedId, setSelectedId] = useState(null)
+  const [hintText, setHintText] = useState('')
+
+  async function selectHint(id) {
+    const request = ++latestRequest.current
+    setSelectedId(id)
+    setHintText('Loading hint…')
+    try {
+      const text = await getBuilderHint(id)
+      if (request === latestRequest.current) setHintText(text || 'No hint is available.')
+    } catch {
+      if (request === latestRequest.current) setHintText('Could not load this hint. Select it again to retry.')
+    }
+  }
+
+  if (loading) return <p role="status">Loading hints…</p>
+  if (error) return <><p role="alert">{error}</p><button className="button secondary" onClick={retry}>Try again</button></>
+  if (!hints.length) return <p role="status">No hints are available.</p>
+  return <>
+    <div className="hint-list" role="group" aria-label="Choose a hint">
+      {hints.map(({ id }, index) => (
+        <button key={id} type="button" className="button secondary" aria-pressed={selectedId === id}
+          onClick={() => selectHint(id)}>Hint {index + 1}</button>
+      ))}
+    </div>
+    <p role="status">{hintText}</p>
+  </>
+}
 
 export default function MissionBuilder() {
   const canvas = useRef(null)
   const nextId = useRef(1)
   const drag = useRef(null)
   const pending = useRef(false)
-  const hintRequest = useRef(0)
+  const [showHints, setShowHints] = useState(false)
   const [nodes, setNodes] = useState([])
   const [links, setLinks] = useState([])
   const [selected, setSelected] = useState(null)
@@ -71,19 +105,11 @@ export default function MissionBuilder() {
     } catch (error) { setMessage({ title: 'Unable to check network', text: error.message }) }
     finally { pending.current = false; setChecking(false) }
   }
-  async function hint() {
-    const request = ++hintRequest.current
-    setMessage({ title: 'Builder hint', text: 'Loading hint…' })
-    try {
-      const text = await getBuilderHint(1)
-      if (request === hintRequest.current) setMessage({ title: 'Builder hint', text: text || 'No hint is available.' })
-    } catch { if (request === hintRequest.current) setMessage({ title: 'Builder hint', text: 'Could not load the hint. Close this message and try again.' }) }
-  }
   const label = id => { const node = nodes.find(item => item.id === id); return node ? `${device(node.type).label} ${id}` : '' }
 
   return <section className="wrap page" aria-labelledby="builder-title">
     <Link className="back" to="/network/1">← Network briefing</Link>
-    <div className="page-heading"><div><p className="eyebrow warm">Network Builder</p><h1 id="builder-title">Build your network.</h1><p className="intro">Add devices, then use the cable tool to connect them. Follow the mission briefing and hint to build the full network.</p></div><button className="button secondary" onClick={hint} disabled={checking}>Show hint</button></div>
+    <div className="page-heading"><div><p className="eyebrow warm">Network Builder</p><h1 id="builder-title">Build your network.</h1><p className="intro">Add devices, then use the cable tool to connect them. Follow the mission briefing and hints to build the full network.</p></div><button className="button secondary" aria-haspopup="dialog" onClick={() => setShowHints(true)} disabled={checking}>Show hint</button></div>
     <div className="workspace">
       <aside className="panel palette" aria-labelledby="devices-title"><h2 id="devices-title">Devices</h2><div className="devices">{DEVICES.map(item => <button key={item.type} type="button" disabled={checking} draggable={!checking} onDragStart={event => event.dataTransfer.setData('text/plain', item.type)} onClick={() => add(item.type)}><span className={`device-icon ${item.icon}`} aria-hidden="true" />{item.label}</button>)}</div>
         <button className="button secondary" disabled={checking} aria-pressed={cableMode} onClick={() => { setCableMode(value => !value); setLinkFrom(null); setStatus(cableMode ? 'Select or move a device.' : 'Select two devices to connect them.') }}>Cable tool</button>
@@ -112,6 +138,10 @@ export default function MissionBuilder() {
         {links.length > 0 && <details className="connection-list"><summary>Manage connections</summary><ul>{links.map(link => <li key={`${link.from}-${link.to}`}><span>{label(link.from)} — {label(link.to)}</span><button className="button secondary" disabled={checking} aria-label={`Remove connection ${label(link.from)} to ${label(link.to)}`} onClick={() => setLinks(items => items.filter(item => item !== link))}>Remove</button></li>)}</ul></details>}
       </div>
     </div>
-    <MessageDialog message={message} onClose={() => { hintRequest.current++; setMessage(null) }} />
+    <Modal open={showHints} onClose={() => setShowHints(false)} label="Builder hints">
+      <h2>Builder hints</h2>
+      {showHints && <BuilderHints />}
+    </Modal>
+    <MessageDialog message={message} onClose={() => setMessage(null)} />
   </section>
 }

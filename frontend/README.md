@@ -21,6 +21,117 @@ npm run build
 npm test
 ```
 
+## Run the project with Docker locally
+
+Run the following commands from the repository root. The credentials below are
+examples for a new local development database; keep the password consistent in
+the PostgreSQL command and both database URLs.
+
+### 1. Start PostgreSQL
+
+```bash
+docker network create innovation-net
+docker volume create innovation-pgdata
+docker run -d \
+  --name innovation-postgres \
+  --network innovation-net \
+  -e POSTGRES_USER=app \
+  -e POSTGRES_PASSWORD=local_dev_password \
+  -e POSTGRES_DB=innovation \
+  -p 127.0.0.1:5433:5432 \
+  -v innovation-pgdata:/var/lib/postgresql/data \
+  postgres:17-alpine
+```
+
+Check readiness before applying migrations:
+
+```bash
+docker exec innovation-postgres pg_isready -U app -d innovation
+```
+
+Continue when it reports `accepting connections`. The host uses port `5433`;
+containers on `innovation-net` use `innovation-postgres:5432`.
+The named volume retains data when the container is removed. PostgreSQL's
+initialization environment variables only take effect on an empty data volume.
+
+### 2. Create the database tables
+
+Run the project's installed Prisma CLI on the host, targeting this new database:
+
+```bash
+cd backend
+npm ci
+DATABASE_URL='postgresql://app:local_dev_password@localhost:5433/innovation?schema=public' \
+  npx --no-install prisma migrate deploy --schema=src/prisma/schema.prisma
+cd ..
+```
+
+The explicit URL overrides the database URL in `backend/.env` for this command.
+Migrations create the schema, but do not populate the game's questions,
+instructions, answers, or hints. Import that data from your existing database
+or populate it separately before playing. The backend runtime image does not
+include the Prisma CLI, so migrations are run separately here.
+
+### 3. Build and start the backend
+
+```bash
+docker build -f backend/dockerfile -t innovation_project ./backend
+docker run -d \
+  --name innovation-backend \
+  --network innovation-net \
+  --env-file backend/.env \
+  -e PORT=3000 \
+  -e DATABASE_URL='postgresql://app:local_dev_password@innovation-postgres:5432/innovation?schema=public' \
+  -p 127.0.0.1:3000:3000 \
+  innovation_project
+```
+
+The explicit `-e` values override the corresponding entries in `backend/.env`.
+If an existing backend already uses port 3000, stop that process or container
+before starting this one.
+
+### 4. Build and start the frontend
+
+```bash
+docker build -f frontend/dockerfile \
+  --build-arg VITE_API_URL=http://localhost:3000 \
+  -t innovation-frontend ./frontend
+docker run -d \
+  --name innovation-frontend \
+  -p 127.0.0.1:8080:80 \
+  innovation-frontend
+```
+
+Open http://localhost:8080. Nginx serves the Vite build and falls back to
+`index.html` for React Router routes such as `/feedback` and `/network/1`.
+The browser calls the backend at http://localhost:3000; the backend's existing
+CORS middleware permits this. The Vite development proxy is not used here.
+
+`VITE_API_URL` must be reachable by the browser. If hosting on another machine,
+build with that machine's reachable API URL instead of `localhost`.
+Vite embeds this setting during the build; changing `docker run -e VITE_API_URL`
+does not change an already-built frontend. Never put database credentials in
+a `VITE_` variable.
+
+### Logs and restarting
+
+```bash
+docker logs innovation-postgres
+docker logs innovation-backend
+docker logs innovation-frontend
+docker stop innovation-frontend innovation-backend innovation-postgres
+docker start innovation-postgres
+docker exec innovation-postgres pg_isready -U app -d innovation
+docker start innovation-backend innovation-frontend
+```
+
+Wait for PostgreSQL readiness before restarting the backend. To replace a
+container after rebuilding its image, stop and remove that specific container,
+then repeat its `docker run` command. Keep `innovation-pgdata` to retain data.
+
+References: [PostgreSQL official image](https://hub.docker.com/_/postgres),
+[Vite environment variables](https://vite.dev/guide/env-and-mode).
+
 ## Screens
 
 | Route | Screen |
@@ -48,7 +159,8 @@ select a filled slot with no wire selected to return its wire to the tray.
 | `GET /question/:id` | Questions 1–4 and hints, from `data` |
 | `POST /answer` | `{ idAnswer, userAnswer }`; success is `message: "correct"` |
 | `GET /mission/:id` | Network instructions 1–4, from `message` |
-| `GET /hint/builder/1` | Network hint |
+| `GET /hint/builder` | Available builder hint IDs in ascending order |
+| `GET /hint/builder/:id` | Selected builder hint text, from `message` |
 | `GET /hint/cable/:id` | Cable hints 1–4; absent hints display an unavailable message |
 | `POST /validate/builder` | `{ userAnswer: [...] }` containing device names |
 | `POST /validate/cable` | `{ userAnswer: [...] }` containing full wire color names |

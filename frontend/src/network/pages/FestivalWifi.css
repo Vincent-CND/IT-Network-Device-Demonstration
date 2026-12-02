@@ -1,0 +1,49 @@
+.festival-entry { margin-top: 20px; }
+.festival-layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); align-items: start; gap: 18px; }
+.festival-board { overflow: hidden; }
+.festival-map {
+  position: relative; aspect-ratio: 10 / 7; isolation: isolate; overflow: hidden;
+  margin: 0 12px; border: 1px solid #51685b; border-radius: 6px;
+  background-color: #142e2a;
+  background-image: linear-gradient(#72948219 1px, transparent 1px), linear-gradient(90deg, #72948219 1px, transparent 1px),
+    radial-gradient(ellipse at 75% 10%, #37493b, transparent 65%);
+  background-size: 10% calc(100% / 7), 10% calc(100% / 7), 100% 100%;
+}
+.festival-wall { position: absolute; transform: translateX(-50%); width: 9px; border-inline: 1px solid #ffc597; background: repeating-linear-gradient(135deg,#bd8158 0 3px,#583f36 3px 7px); }
+.festival-mount, .festival-booth { position: absolute; transform: translate(-50%, -50%); }
+.festival-mount { width: clamp(44px, 4vw, 56px); aspect-ratio: 1; border: 2px dashed #9caea1; border-radius: 50%; background: #192f2c; color: var(--white); font: bold 1.1rem monospace; }
+.festival-mount[aria-pressed="true"] { border: 2px solid #d3f89f; background: var(--lime); color: #172e24; box-shadow: 0 0 0 5px #c2ed6926; }
+.festival-mount[aria-pressed="true"]::before { content: ''; position: absolute; inset: -2px; border: 1px solid var(--lime); border-radius: 50%; pointer-events: none; animation: festival-pulse 2.8s ease-out infinite; }
+@keyframes festival-pulse { from { transform: scale(1); opacity: .8; } to { transform: scale(1.7); opacity: 0; } }
+.festival-mount:disabled { opacity: 1; }
+.festival-mount:enabled:hover { border-color: var(--orange); }
+.festival-booth { display: grid; justify-items: center; gap: 4px; padding: 5px 8px; border: 1px solid #708477; border-radius: 6px; background: #213833; font-size: clamp(1.05rem, 3vw, 1.65rem); line-height: 1; }
+.festival-bars { display: inline-flex; height: 15px; gap: 3px; align-items: end; vertical-align: middle; }
+.festival-bars i { width: 5px; background: #53665e; height: 33%; border-radius: 1px; }
+.festival-bars i:nth-child(2) { height: 66%; }
+.festival-bars i:nth-child(3) { height: 100%; }
+.festival-bars i[data-lit="true"] { background: var(--lime); }
+.festival-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 13px 16px; }
+.festival-legend span { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: .79rem; }
+.festival-legend i { width: 12px; height: 12px; }
+.festival-key-mount { border: 1px dashed var(--muted); border-radius: 50%; }
+.festival-key-active { background: var(--lime); border-radius: 50%; }
+.festival-key-wall { background: repeating-linear-gradient(135deg,#bd8158 0 3px,#583f36 3px 5px); }
+.festival-console { padding: clamp(16px, 2.5vw, 28px); }
+.festival-console h2 { font-size: 1.5rem; }
+.festival-console > p:not(.eyebrow), .festival-state p, .festival-finish > p:not(.eyebrow) { margin-top: 10px; color: var(--muted); }
+.festival-console .festival-help { color: var(--white); font-size: .9rem; }
+.festival-readings { margin: 18px 0 12px; padding: 0; list-style: none; }
+.festival-readings li, .festival-readings li > span { display: flex; align-items: center; gap: 8px; }
+.festival-readings li { justify-content: space-between; padding: 8px 0; border-top: 1px solid var(--line); }
+.festival-readings li > span:last-child { color: var(--muted); font: .85rem monospace; }
+.festival-state { margin: 12px 0; }
+.festival-state strong { color: var(--lime); }
+.festival-console .festival-hint { padding-left: 12px; border-left: 2px solid var(--orange); }
+.festival-finish { max-width: 720px; padding: clamp(22px, 4vw, 48px); }
+.festival-finish > .festival-bars { height: 45px; margin-bottom: 20px; }
+.festival-finish > .festival-bars i { width: 12px; }
+.festival-finish .actions { margin-top: 20px; }
+@media (max-width: 800px) { .festival-layout { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .festival-map { margin-inline: 5px; } .festival-booth { padding: 3px 4px; } }
+@media (prefers-reduced-motion: reduce) { .festival-mount[aria-pressed="true"]::before { animation: none; } }

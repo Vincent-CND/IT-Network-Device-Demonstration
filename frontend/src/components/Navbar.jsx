@@ -9,6 +9,7 @@ export default function Navbar() {
       {[
         ['/mission', 'Cyber Quiz', pathname === '/mission' || pathname === '/game'],
         ['/network/1', 'Network Builder', pathname.startsWith('/network')],
+        ['/class-questions', 'Class Q&A', pathname.startsWith('/class-questions')],
         ['/feedback', 'Feedback', pathname === '/feedback'],
       ].map(([to, label, active]) => <Link key={to} to={to} aria-current={active ? 'page' : undefined}>{label}</Link>)}
     </nav>

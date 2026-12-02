@@ -35,8 +35,12 @@ export async function getMissionInstructions() {
   }));
 }
 
-export async function getBuilderHint(missionId) {
-  const data = await request(`/hint/builder/${missionId}`);
+export function getBuilderHints() {
+  return request("/hint/builder", { cache: "no-store" });
+}
+
+export async function getBuilderHint(hintId) {
+  const data = await request(`/hint/builder/${hintId}`, { cache: "no-store" });
   const text = textOf(data?.hint ?? data);
   return text === "There are no more hint" ? "" : text;
 }

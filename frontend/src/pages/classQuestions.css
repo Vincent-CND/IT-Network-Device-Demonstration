@@ -1,0 +1,18 @@
+.qa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.qa-column { display: grid; gap: 20px; }
+.qa-card { padding: clamp(18px, 3vw, 32px); }
+.qa h1, .qa-item, .qa-code { overflow-wrap: anywhere; }
+.qa-card p { color: var(--muted); margin-block: 10px; }
+.qa-card p:empty { margin: 0; }
+.qa-card label { display: grid; gap: 7px; margin-block: 16px 12px; font-size: .9rem; font-weight: 600; }
+.qa-card input, .qa-card textarea { width: 100%; padding: 10px; color: var(--white); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.qa-code { color: var(--lime); font-family: monospace; letter-spacing: .08em; }
+.qa-share { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 8px; align-items: end; margin-block: 12px; }
+.qa-share label { margin: 0; }
+.qa-share small { grid-column: 1 / -1; color: var(--muted); }
+.qa-card details { margin-top: 16px; }
+.qa-card summary { cursor: pointer; font-weight: 600; }
+.qa-item { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.qa-item p, .qa-item h3, .qa-item summary { white-space: pre-wrap; }
+.qa-error { color: var(--orange); margin-bottom: 16px; }
+@media (max-width: 720px) { .qa-grid { grid-template-columns: minmax(0, 1fr); } }

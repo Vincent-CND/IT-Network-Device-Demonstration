@@ -72,5 +72,6 @@ export default function CableChallenge() {
       <div className="board-footer"><p className="status" role="status">{status}</p><div className="actions"><button className="button secondary" disabled={checking} onClick={() => { setSlots(Array(8).fill(null)); setSelected(null); setStatus('Connector cleared. Choose a wire to start again.') }}>Reset</button><button className="button primary" disabled={checking} onClick={validate}>{checking ? 'Checking…' : 'Check cable'}</button></div></div>
     </div><aside className="panel cable-hints"><h2>Need a clue?</h2><p>Work through the hints one at a time.</p><div className="hint-list">{[1, 2, 3, 4].map(id => <button className="button secondary" key={id} disabled={checking} onClick={() => hint(id)}>Hint {id}</button>)}</div></aside></div>
     <MessageDialog message={message} onClose={() => { hintRequest.current++; setMessage(null) }} />
+    <p className="festival-entry"><Link className="button secondary" to="/network/1/festival-wifi">Bonus challenge · Festival Wi-Fi</Link></p>
   </section>
 }
