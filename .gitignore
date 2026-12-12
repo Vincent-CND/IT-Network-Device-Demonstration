@@ -27,3 +27,4 @@ drafts/
 frontend/.env.development
 frontend/.env.dev
 frontend/.env.sample
+frontend/.env.example
