@@ -25,4 +25,5 @@ yarn-debug.log*
 yarn-error.log*
 drafts/
 frontend/.env.development
+frontend/.env.dev
 frontend/.env.sample
